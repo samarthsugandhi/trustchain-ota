@@ -1,12 +1,13 @@
-# 🛡️ Secure Web3 ESP32 OTA Updates
+# TrustChain OTA: A Blockchain-Anchored Secure Over-The-Air Firmware Update Architecture for ESP32 IoT Devices
 
-An end-to-end, cryptographically secure Over-The-Air (OTA) firmware update system for the ESP32. This project combines embedded C, Next.js, and Ethereum Smart Contracts to ensure that IoT devices only boot authentic, untampered firmware.
+TrustChain OTA is an end-to-end, cryptographically secure Over-The-Air (OTA) firmware update architecture for the ESP32. This project combines embedded C, Next.js, and Ethereum Smart Contracts to ensure that IoT devices only boot authentic, untampered firmware.
 
 ---
 
 ## 📖 Architecture Overview
 
 This project consists of three main pillars:
+
 1. **`smart-contracts/`**: A Solidity smart contract deployed to the Ethereum Sepolia Testnet. It acts as an immutable, decentralized registry that stores the authentic `SHA-256` hashes of firmware releases.
 2. **`dashboard/`**: A Next.js web application that serves as the Admin UI. It allows you to automatically configure the device, encrypt & sign `.bin` payloads, publish hashes to the blockchain, and interact with an AI Security Sentinel.
 3. **`firmware/`**: The ESP-IDF C code running on the ESP32. It downloads encrypted firmware, decrypts it using AES-128-CTR, verifies the payload hash against the Web3 Smart Contract, and securely reboots into the new partition.
@@ -16,28 +17,33 @@ This project consists of three main pillars:
 ## 🚀 Step-by-Step Quick Start
 
 ### Step 1: Deploy the Smart Contract
+
 You need to deploy the registry contract to the Sepolia Testnet.
 
 ```bash
 cd smart-contracts
 npm install
 ```
-*Note: You need a Sepolia private key with testnet ETH. If you don't have it in your `.env` yet, the dashboard can configure it later, but you need it to deploy the contract initially.*
+
+_Note: You need a Sepolia private key with testnet ETH. If you don't have it in your `.env` yet, the dashboard can configure it later, but you need it to deploy the contract initially._
 
 ```bash
 # Run the deployment script
 node scripts/deploy_raw.js
 ```
+
 **Important:** Copy the **Contract Address** outputted in your terminal. You will need it in the next step.
 
 ### Step 2: Run the Admin Dashboard & Auto-Configure
-The dashboard features an automatic local-project configurator. 
+
+The dashboard features an automatic local-project configurator.
 
 ```bash
 cd ../dashboard
 npm install
 npm run dev
 ```
+
 Open your browser to [http://localhost:3000](http://localhost:3000).
 
 1. Click on the **Device Setup** tab.
@@ -45,11 +51,12 @@ Open your browser to [http://localhost:3000](http://localhost:3000).
 3. Enter your **WiFi SSID** and **WiFi Password**.
 4. Paste the **Smart Contract Address** you got from Step 1.
 5. Enter your **Sepolia Private Key**.
-6. Click **Apply Configuration to Local Project**. 
+6. Click **Apply Configuration to Local Project**.
 
-*Magic happens here:* The dashboard will automatically scan your `firmware/main/main.c` and `smart-contracts/.env` files and inject these variables directly into your code!
+_Magic happens here:_ The dashboard will automatically scan your `firmware/main/main.c` and `smart-contracts/.env` files and inject these variables directly into your code!
 
 ### Step 3: Build and Flash the ESP32 Firmware
+
 Now that the firmware is configured with your WiFi and Contract Address, it's time to build it using the **ESP-IDF framework**.
 
 ```bash
@@ -84,11 +91,11 @@ Once your ESP32 is running, you can publish an update over the air!
    ```
 3. Open the Dashboard ([http://localhost:3000](http://localhost:3000)) and go to the **Publish Firmware** tab.
 4. Drag and drop the newly generated `build/firmware.bin` file.
-5. Click **Encrypt & Sign**. 
-   - *This generates cryptographic keys and encrypts the payload.*
+5. Click **Encrypt & Sign**.
+   - _This generates cryptographic keys and encrypts the payload._
    - **Download the `ota_keys.h`** file when prompted, and move it into your `firmware/main/` directory.
 6. Click **Publish to Web3**.
-   - *Your MetaMask wallet will pop up. Confirm the transaction to publish the secure `SHA-256` hash of this update to the Sepolia blockchain.*
+   - _Your MetaMask wallet will pop up. Confirm the transaction to publish the secure `SHA-256` hash of this update to the Sepolia blockchain._
 7. Your ESP32 (which should be monitoring the contract) will detect the new version, download the encrypted payload, decrypt it, verify the hash against the blockchain, and securely reboot!
 
 ---
@@ -97,6 +104,7 @@ Once your ESP32 is running, you can publish an update over the air!
 
 - **Confidentiality (AES-128-CTR):** Firmware payloads are encrypted before transmission. Even if an attacker intercepts the WiFi traffic or the download URL, they only see garbled ciphertext.
 - **Integrity (SHA-256):** The ESP32 calculates the SHA-256 hash of the decrypted payload stream.
-- **Authenticity (Web3 / ECDSA):** The ESP32 queries the Ethereum Smart Contract for the *trusted* hash. If the local hash does not match the blockchain's immutable record, the OTA update is immediately aborted, protecting the device from malicious payloads.
+- **Authenticity (Web3 / ECDSA):** The ESP32 queries the Ethereum Smart Contract for the _trusted_ hash. If the local hash does not match the blockchain's immutable record, the OTA update is immediately aborted, protecting the device from malicious payloads.
 - **AI Sentinel:** The dashboard features an integrated AI agent that analyzes unauthorized/malicious firmware attempts and provides real-time cybersecurity heuristics.
+
 # trustchain-ota
